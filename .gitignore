@@ -1,0 +1,15 @@
+# 1. 忽略编译生成的可执行文件（Windows下是.exe，Linux/Mac下没有后缀）
+*.exe
+*.out
+a.out
+
+# 2. 忽略编译生成的中间目标文件（GCC 编译时产生的 .o 文件）
+*.o
+
+# 3. 忽略 VS Code 的本地配置文件（没必要传给 GitHub）
+.vscode/
+
+# 4. 忽略一些调试或临时文件
+*.dSYM/
+*.pdb
+*.ilk
