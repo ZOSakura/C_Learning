@@ -24,9 +24,9 @@ extern int contact_count;              // 相当于 list.size()
 // 5. 声明函数（相当于 Java 的 Interface 接口）
 // 注意：C 语言里没有 public，默认全都是 public 的
 void add_contact(void);
-// void delete_contact(void);
-// void modify_contact(void);
-// void search_contact(void);
-// void display_contacts(void);
+void delete_contact(void);
+void modify_contact(void);
+void search_contact(void);
+void display_contacts(void);
 
 #endif // CONTACT_H 结束标志
