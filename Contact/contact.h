@@ -28,5 +28,8 @@ void delete_contact(void);
 void modify_contact(void);
 void search_contact(void);
 void display_contacts(void);
+void str_to_lower(const char* src, char* dst);
+void scanner_to_lower(char* res, int size);
+void scanner(char* res, int size);
 
 #endif // CONTACT_H 结束标志

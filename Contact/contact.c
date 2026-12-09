@@ -15,13 +15,11 @@ void add_contact() {
     
     printf("请输入姓名: ");
     char name[MAX_NAME];
-    if (fgets(name, sizeof(name), stdin) == NULL) return;
-    name[strcspn(name, "\n")] = '\0';   // 去掉换行
+    scanner(name, sizeof(name));
     strcpy(contacts[contact_count].name, name); // 将输入的姓名复制到联系人数组中 (strcpy用于字符串复制)
     printf("请输入电话: ");
     char phone[MAX_PHONE];
-    if (fgets(phone, sizeof(phone), stdin) == NULL) return;
-    phone[strcspn(phone, "\n")] = '\0';   // 去掉换行
+    scanner(phone, sizeof(phone));
     strcpy(contacts[contact_count].phone, phone);
     
     contact_count++;
@@ -47,18 +45,14 @@ void delete_contact() {
     }
 
     char name[MAX_NAME];
-    printf("请输入要删除的联系人姓名: （支持模糊搜索）");
-    if (fgets(name, sizeof(name), stdin) == NULL) return;
-    name[strcspn(name, "\n")] = '\0';   // 去掉换行 (strcspn 用于查找字符串中首次出现指定字符的位置)
-    to_lower(name); // 将输入的关键字转换为小写
+    printf("请输入要删除的联系人姓名: ");
+    scanner_to_lower(name, sizeof(name));
 
     int found = 0;
     for (int i = 0; i < contact_count; i++) {
         char contact_name_lower[MAX_NAME];
-        strncpy(contact_name_lower, contacts[i].name, sizeof(contact_name_lower) - 1);
-        contact_name_lower[sizeof(contact_name_lower) - 1] = '\0';
-        to_lower(contact_name_lower);
-        if (strstr(contact_name_lower, name) != NULL) {
+        str_to_lower(contacts[i].name,  contact_name_lower);
+        if (strcmp(contact_name_lower, name) == 0) { // strcmp 用于比较两个字符串是否相等
             // 找到联系人，删除它
             for (int j = i; j < contact_count - 1; j++) {
                 contacts[j] = contacts[j + 1]; // 将后面的联系人前移
@@ -82,23 +76,18 @@ void modify_contact() {
     }
 
     char name[MAX_NAME];
-    printf("请输入要修改的联系人姓名: （支持模糊搜索）");
-    if (fgets(name, sizeof(name), stdin) == NULL) return;
-    name[strcspn(name, "\n")] = '\0';   // 去掉换行 (strcspn 用于查找字符串中首次出现指定字符的位置)
-    to_lower(name); // 将输入的关键字转换为小写
+    printf("请输入要修改的联系人姓名: ");
+    scanner_to_lower(name, sizeof(name));
 
     int found = 0;
     for (int i = 0; i < contact_count; i++) {
         char contact_name_lower[MAX_NAME];
-        strncpy(contact_name_lower, contacts[i].name, sizeof(contact_name_lower) - 1);
-        contact_name_lower[sizeof(contact_name_lower) - 1] = '\0';
-        to_lower(contact_name_lower);
-        if (strstr(contact_name_lower, name) != NULL) {
+        str_to_lower(contacts[i].name,  contact_name_lower);
+        if (strcmp(contact_name_lower, name) == 0) {
             // 找到联系人，修改它
             printf("请输入新的电话: ");
             char new_phone[MAX_PHONE];
-            if (fgets(new_phone, sizeof(new_phone), stdin) == NULL) return;
-            new_phone[strcspn(new_phone, "\n")] = '\0';   // 去掉换行
+            scanner(new_phone, sizeof(new_phone));
             strcpy(contacts[i].phone, new_phone);
             found = 1;
             printf("修改成功！\n");
@@ -117,36 +106,50 @@ void search_contact() {
         return;
     }
 
-    char name[MAX_NAME];
-    printf("请输入要查找的联系人姓名: （支持模糊搜索）");
-    if (fgets(name, sizeof(name), stdin) == NULL) return;
-    name[strcspn(name, "\n")] = '\0';   // 去掉换行 (strcspn 用于查找字符串中首次出现指定字符的位置)
-    to_lower(name); // 将输入的关键字转换为小写
+    char name_or_phone[(MAX_NAME + MAX_PHONE)];
+    printf("请输入要查找的联系人的姓名或电话: （支持模糊搜索）");
+    scanner_to_lower(name_or_phone, sizeof(name_or_phone));
 
     int found = 0;
     for (int i = 0; i < contact_count; i++) {
         char contact_name_lower[MAX_NAME];
-        strncpy(contact_name_lower, contacts[i].name, sizeof(contact_name_lower) - 1);
-        contact_name_lower[sizeof(contact_name_lower) - 1] = '\0';
-        to_lower(contact_name_lower);
-
-        if (strstr(contact_name_lower, name) != NULL) {
+        char contact_phone_lower[MAX_PHONE];
+        str_to_lower(contacts[i].name,  contact_name_lower);
+        str_to_lower(contacts[i].phone, contact_phone_lower);
+        if ( (strstr(contact_name_lower, name_or_phone) != NULL) || (strstr(contact_phone_lower, name_or_phone) != NULL) ) {
             printf("姓名: %s, 电话: %s\n", contacts[i].name, contacts[i].phone);
             found++;
         }
     }
 
     if (found == 0) {
-        printf("未找到联系人: %s\n", name);
+        printf("未找到联系人: %s\n", name_or_phone);
     }else {
         printf("共找到 %d 个联系人。\n", found);
     }
 }
 
-void to_lower(char* str) {
-    for( int i = 0 ; str[i] ; i++ ) {
-        if( str[i] >= 'A' && str[i] <= 'Z' ) {
-            str[i] += 32; // 将大写字母转换为小写字母
+void str_to_lower(const char* src, char* dst) {
+    // src: 需要转成小写写入dst的字符串
+    // dst: 被修改的字符串
+    strcpy(dst, src);
+    for( int i = 0 ; dst[i] ; i++ ) {
+        if( dst[i] >= 'A' && dst[i] <= 'Z' ) {
+            dst[i] += 32; // 将大写字母转换为小写字母
         }
     }
+}
+
+void scanner_to_lower(char* res, int size) {
+    // 将输入转为小写写入res
+    char buf[size];
+    scanner(buf, size);
+    str_to_lower(buf, res);
+}
+
+void scanner(char* res, int size) {
+    // res: 得到输入结果的变量
+    // size: sizeof(res)
+    if (fgets(res, size, stdin) == NULL) return;
+    res[strcspn(res, "\n")] = '\0';   // 去掉换行 (strcspn 用于查找字符串中首次出现指定字符的位置)
 }

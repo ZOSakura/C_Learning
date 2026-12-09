@@ -1,7 +1,12 @@
 #include <stdio.h>
 #include "contact.h"
+#include <windows.h> // 用于设置控制台编码为 UTF-8
+
+// 测试用编译代码: gcc -Wall -Wextra -fdiagnostics-color=never ./Contact/main.c ./Contact/contact.c -o contact
 
 int main() {
+    SetConsoleOutputCP(CP_UTF8); // 设置控制台输出编码为 UTF-8
+    SetConsoleCP(CP_UTF8);      // 设置控制台输入编码为 UTF-8
     int choice;
     char num[100]; // 用于存储用户输入的字符串
     while (1) {
@@ -10,7 +15,7 @@ int main() {
         printf("2. 显示所有联系人\n");
         printf("3. 删除联系人\n");
         printf("4. 修改联系人\n");
-        printf("5. 查找联系人\n");
+        printf("5. 查找联系人（支持姓名、电话查找）\n");
         printf("0. 退出\n");
         printf("请选择: ");
         if (fgets(num, sizeof(num), stdin) == NULL) {
