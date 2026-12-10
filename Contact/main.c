@@ -18,10 +18,7 @@ int main() {
         printf("5. 查找联系人（支持姓名、电话查找）\n");
         printf("0. 退出\n");
         printf("请选择: ");
-        if (fgets(num, sizeof(num), stdin) == NULL) {
-            break;   // EOF 或出错
-        }
-        num[strcspn(num, "\n")] = '\0';      // 去换行
+        scanner(num, sizeof(num));
         if (sscanf(num, "%d", &choice) != 1) {
             printf("输入有误，请重新输入！\n");
             continue;

@@ -34,7 +34,7 @@ void display_contacts() {
     
     printf("通讯录列表:\n");
     for (int i = 0; i < contact_count; i++) {
-        printf("姓名: %s, 电话: %s\n", contacts[i].name, contacts[i].phone);
+        printf("  姓名: %s, 电话: %s\n", contacts[i].name, contacts[i].phone);
     }
 }
 
@@ -80,23 +80,49 @@ void modify_contact() {
     scanner_to_lower(name, sizeof(name));
 
     int found = 0;
+    int contact_find[contact_count];
     for (int i = 0; i < contact_count; i++) {
         char contact_name_lower[MAX_NAME];
         str_to_lower(contacts[i].name,  contact_name_lower);
-        if (strcmp(contact_name_lower, name) == 0) {
-            // 找到联系人，修改它
-            printf("请输入新的电话: ");
-            char new_phone[MAX_PHONE];
-            scanner(new_phone, sizeof(new_phone));
-            strcpy(contacts[i].phone, new_phone);
-            found = 1;
-            printf("修改成功！\n");
-            break;
+        if ( strstr(contact_name_lower, name) != NULL ) {
+            printf("姓名: %s, 电话: %s\n", contacts[i].name, contacts[i].phone);
+            contact_find[found] = i;
+            found++;
         }
     }
 
-    if (!found) {
+    if (found == 0) {
         printf("未找到联系人: %s\n", name);
+    }else {
+        printf("共找到 %d 个联系人: \n", found);
+        for (int j = 0; j < found; j++) {
+            printf("  第%d个: 姓名: %s, 电话: %s\n", (j+1), contacts[contact_find[j]].name, contacts[contact_find[j]].phone);
+        }
+        printf("请选择你要修改的联系人: \n");
+        char num[100];
+        int choice;
+        while (1){
+            scanner(num, sizeof(num));
+            if (sscanf(num, "%d", &choice) != 1) {
+                printf("输入有误，请重新输入！\n");
+                continue;
+            }
+            int valid = 0;
+            for (int k = 0; k < found; k++){
+                if (choice == contact_find[k]){
+                    valid = 1;
+                    break;
+                }
+            }
+            if (valid == 1){
+                break;
+            }
+        }
+        printf("请输入新的电话: ");
+        char new_phone[MAX_PHONE];
+        scanner(new_phone, sizeof(new_phone));
+        strcpy(contacts[choice].phone, new_phone);
+        printf("修改成功！\n");
     }
 }
 
