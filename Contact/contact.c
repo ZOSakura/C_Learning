@@ -49,23 +49,43 @@ void delete_contact() {
     scanner_to_lower(name, sizeof(name));
 
     int found = 0;
+    int contact_find[contact_count];
     for (int i = 0; i < contact_count; i++) {
         char contact_name_lower[MAX_NAME];
         str_to_lower(contacts[i].name,  contact_name_lower);
-        if (strcmp(contact_name_lower, name) == 0) { // strcmp 用于比较两个字符串是否相等
-            // 找到联系人，删除它
-            for (int j = i; j < contact_count - 1; j++) {
-                contacts[j] = contacts[j + 1]; // 将后面的联系人前移
-            }
-            contact_count--;
-            found = 1;
-            printf("删除成功！\n");
-            break;
+        if ( strstr(contact_name_lower, name) != NULL ) {
+            printf("姓名: %s, 电话: %s\n", contacts[i].name, contacts[i].phone);
+            contact_find[found] = i;
+            found++;
         }
     }
 
-    if (!found) {
+    if (found == 0) {
         printf("未找到联系人: %s\n", name);
+    }else {
+        printf("共找到 %d 个联系人: \n", found);
+        for (int j = 0; j < found; j++) {
+            printf("  第%d个: 姓名: %s, 电话: %s\n", (j+1), contacts[contact_find[j]].name, contacts[contact_find[j]].phone);
+        }
+        printf("请选择你要删除的联系人: \n");
+        char num[100];
+        int choice;
+        while (1){
+            scanner(num, sizeof(num));
+            if (sscanf(num, "%d", &choice) != 1) {
+                printf("输入有误，请重新输入！\n");
+                continue;
+            }
+            choice--; // 用户看到的实际上是contact_find的下标+1
+            if(int_is_in(choice, contact_find, (sizeof(contact_find)/sizeof(contact_find[0])))) {
+                break;
+            }
+        }
+        for (int k = contact_find[choice]; k < contact_count - 1; k++) {
+            contacts[k] = contacts[k + 1]; // 将后面的联系人前移
+        }
+        contact_count--;
+        printf("删除成功！\n");
     }
 }
 
@@ -107,21 +127,17 @@ void modify_contact() {
                 printf("输入有误，请重新输入！\n");
                 continue;
             }
-            int valid = 0;
-            for (int k = 0; k < found; k++){
-                if (choice == contact_find[k]){
-                    valid = 1;
-                    break;
-                }
-            }
-            if (valid == 1){
+            choice--; // 用户看到的实际上是contact_find的下标+1
+            if((int_is_in(choice, contact_find, (sizeof(contact_find)/sizeof(contact_find[0])))) == 1) {
                 break;
+            }else {
+                printf("输入有误，请重新输入！\n");
             }
         }
         printf("请输入新的电话: ");
         char new_phone[MAX_PHONE];
         scanner(new_phone, sizeof(new_phone));
-        strcpy(contacts[choice].phone, new_phone);
+        strcpy(contacts[contact_find[choice]].phone, new_phone);
         printf("修改成功！\n");
     }
 }
@@ -178,4 +194,20 @@ void scanner(char* res, int size) {
     // size: sizeof(res)
     if (fgets(res, size, stdin) == NULL) return;
     res[strcspn(res, "\n")] = '\0';   // 去掉换行 (strcspn 用于查找字符串中首次出现指定字符的位置)
+}
+
+int int_is_in(int num, int* arr, int size) {
+    // num: 需要判断是否在arr中的元素
+    // arr: 数组
+    // size: arr中的元素个数( sizeof(arr) / sizeof(arr[0]) )
+    int valid = 0;
+    for (int i = 0; i < size; i++){
+        if (num == arr[i]){
+            valid = 1;
+            break;
+        }
+    }
+    if (valid == 1){
+        return 1;
+    }else return 0;
 }
