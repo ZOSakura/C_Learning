@@ -32,5 +32,7 @@ void str_to_lower(const char* src, char* dst);
 void scanner_to_lower(char* res, int size);
 void scanner(char* res, int size);
 int int_is_in(int num, int* arr, int size);
+void save_contacts();
+int load_contacts();
 
 #endif // CONTACT_H 结束标志

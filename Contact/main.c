@@ -7,6 +7,11 @@
 int main() {
     SetConsoleOutputCP(CP_UTF8); // 设置控制台输出编码为 UTF-8
     SetConsoleCP(CP_UTF8);      // 设置控制台输入编码为 UTF-8
+    if (load_contacts() == 1) {
+        printf("已载入通讯录数据文件！\n");
+    }else {
+        printf("通讯录数据文件载入失败！\n请联系程序负责人处理！\n");
+    }
     int choice;
     char num[100]; // 用于存储用户输入的字符串
     while (1) {
@@ -40,7 +45,8 @@ int main() {
                 search_contact();
                 break;
             case 0:
-                printf("退出系统。\n");
+                save_contacts();
+                printf("已保存并退出！\n");
                 return 0;
             default:
                 printf("输入有误，请重新输入！\n");

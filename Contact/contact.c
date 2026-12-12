@@ -211,3 +211,36 @@ int int_is_in(int num, int* arr, int size) {
         return 1;
     }else return 0;
 }
+
+void save_contacts() {
+    // 保存数据（把整个数组一次性写进去）
+    FILE *fp = fopen("contacts.dat", "wb"); // wb 代表 write binary
+    fwrite(&contact_count, sizeof(int), 1, fp); // 先存有多少个人
+    fwrite(contacts, sizeof(Contact), contact_count, fp); // 再存具体的数据
+    fclose(fp);
+}
+
+int load_contacts() {
+    // 读取数据
+    FILE *fp = fopen("contacts.dat", "rb"); // rb 代表 read binary
+    if (fp == NULL) {
+        fp = fopen("contacts.dat", "ab");
+        fclose(fp);
+        if (fp == NULL) {
+            perror("fopen");
+            return 0;
+        }
+        fp = fopen("contacts.dat", "rb");
+        if (fp == NULL) {
+            perror("fopen");
+            return 0;
+        }
+        fclose(fp);
+        printf("未找到通讯录数据文件，已创建空白通讯录！\n");
+        return 1;
+    }
+    fread(&contact_count, sizeof(int), 1, fp); // 读出来有多少个人
+    fread(contacts, sizeof(Contact), contact_count, fp); // 把这几个人读进内存
+    fclose(fp);
+    return 1;
+}
