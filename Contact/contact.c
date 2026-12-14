@@ -12,7 +12,6 @@ void add_contact() {
         printf("通讯录已满！\n");
         return;
     }
-    
     printf("请输入姓名: ");
     char name[MAX_NAME];
     scanner(name, sizeof(name));
@@ -77,8 +76,10 @@ void delete_contact() {
                 continue;
             }
             choice--; // 用户看到的实际上是contact_find的下标+1
-            if(int_is_in(choice, contact_find, (sizeof(contact_find)/sizeof(contact_find[0])))) {
+            if(choice >= 0 && choice < found) {
                 break;
+            }else {
+                printf("输入有误，请重新输入！\n");
             }
         }
         for (int k = contact_find[choice]; k < contact_count - 1; k++) {
@@ -128,7 +129,7 @@ void modify_contact() {
                 continue;
             }
             choice--; // 用户看到的实际上是contact_find的下标+1
-            if((int_is_in(choice, contact_find, (sizeof(contact_find)/sizeof(contact_find[0])))) == 1) {
+            if(choice >= 0 && choice < found) {
                 break;
             }else {
                 printf("输入有误，请重新输入！\n");
@@ -196,25 +197,10 @@ void scanner(char* res, int size) {
     res[strcspn(res, "\n")] = '\0';   // 去掉换行 (strcspn 用于查找字符串中首次出现指定字符的位置)
 }
 
-int int_is_in(int num, int* arr, int size) {
-    // num: 需要判断是否在arr中的元素
-    // arr: 数组
-    // size: arr中的元素个数( sizeof(arr) / sizeof(arr[0]) )
-    int valid = 0;
-    for (int i = 0; i < size; i++){
-        if (num == arr[i]){
-            valid = 1;
-            break;
-        }
-    }
-    if (valid == 1){
-        return 1;
-    }else return 0;
-}
-
 void save_contacts() {
     // 保存数据（把整个数组一次性写进去）
     FILE *fp = fopen("contacts.dat", "wb"); // wb 代表 write binary
+    if (fp == NULL) { perror("save"); return; }
     fwrite(&contact_count, sizeof(int), 1, fp); // 先存有多少个人
     fwrite(contacts, sizeof(Contact), contact_count, fp); // 再存具体的数据
     fclose(fp);
@@ -225,16 +211,6 @@ int load_contacts() {
     FILE *fp = fopen("contacts.dat", "rb"); // rb 代表 read binary
     if (fp == NULL) {
         fp = fopen("contacts.dat", "ab");
-        fclose(fp);
-        if (fp == NULL) {
-            perror("fopen");
-            return 0;
-        }
-        fp = fopen("contacts.dat", "rb");
-        if (fp == NULL) {
-            perror("fopen");
-            return 0;
-        }
         fclose(fp);
         printf("未找到通讯录数据文件，已创建空白通讯录！\n");
         return 1;

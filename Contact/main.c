@@ -2,8 +2,6 @@
 #include "contact.h"
 #include <windows.h> // 用于设置控制台编码为 UTF-8
 
-// 测试用编译代码: gcc -Wall -Wextra -fdiagnostics-color=never ./Contact/main.c ./Contact/contact.c -o contact
-
 int main() {
     SetConsoleOutputCP(CP_UTF8); // 设置控制台输出编码为 UTF-8
     SetConsoleCP(CP_UTF8);      // 设置控制台输入编码为 UTF-8
